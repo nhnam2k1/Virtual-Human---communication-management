@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: management-ingress
+  namespace: kafka-management
+  annotations:
+    cert-manager.io/cluster-issuer: selfsign-cluster-issuer
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - kafkaman.versital.ai #kafka-tls.local
+      secretName: kafka-management-cert
+  rules:
+    - host: kafka-management.local
+      http:
+        paths:
+          - path: /topics
+            pathType: Prefix
+            backend:
+              service:
+                name: kafka-management-service
+                port:
+                  number: 80
+
+    - host: kafkaman.versital.ai
+      http:
+        paths:
+          - path: /topics
+            pathType: Prefix
+            backend:
+              service:
+                name: kafka-management-service
+                port:
+                  number: 80

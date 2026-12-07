@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-tcp
+  namespace: ingress-nginx
+data:
+  "19093": kafka/kafka-cluster-kafka-expose-0:19092
+  "19094": kafka/kafka-cluster-kafka-expose-1:19092
+  "19095": kafka/kafka-cluster-kafka-expose-2:19092

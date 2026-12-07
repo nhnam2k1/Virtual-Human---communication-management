@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: prepare-local-disks
+  namespace: kube-public
+spec:
+  selector:
+    matchLabels:
+      name: prepare-local-disks
+  template:
+    metadata:
+      labels:
+        name: prepare-local-disks
+    spec:
+      containers:
+      - name: disk-prep
+        image: busybox
+        command:
+          - /bin/sh
+          - -c
+          - |
+            mkdir -p /mnt/disks/kafka && chmod 777 /mnt/disks/kafka
+            mkdir -p /mnt/disks/zookeeper && chmod 777 /mnt/disks/zookeeper
+            sleep 3600
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: mnt-disks
+          mountPath: /mnt/disks
+      restartPolicy: Always
+      volumes:
+      - name: mnt-disks
+        hostPath:
+          path: /mnt/disks
+          type: DirectoryOrCreate
+      tolerations:
+        - key: "node-role.kubernetes.io/control-plane"
+          operator: "Exists"
+          effect: "NoSchedule"
+        - key: "node-role.kubernetes.io/master"
+          operator: "Exists"
+          effect: "NoSchedule"

@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka-management
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-management-service
+  namespace: kafka-management
+spec:
+  selector:
+    app: kafka-management
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-management-app
+  namespace: kafka-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-management
+  template:
+    metadata:
+      labels:
+        app: kafka-management
+    spec:
+      containers:
+        - name: kafka-management
+          image: nhnam123/kafka-management:v1.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: kafka-management-config

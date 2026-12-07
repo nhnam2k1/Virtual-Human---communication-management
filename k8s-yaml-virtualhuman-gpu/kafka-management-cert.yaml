@@ -1,0 +1,22 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kafka-management-cert
+  namespace: kafka-management
+spec:
+  secretName: kafka-management-tls
+  duration: 2160h # 90 days
+  renewBefore: 360h # 15 days
+  subject:
+    organizations:
+      - kafka-management
+  commonName: kafka-tls.local
+  dnsNames:
+    - kafka-tls.local
+  issuerRef:
+    name: selfsigned-issuer
+    kind: Issuer
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
